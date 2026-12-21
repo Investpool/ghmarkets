@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GHMarkets - Buy From Your Community</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <header>
+    <h1>GH<span>Markets</span></h1>
+    <p>Every Community. Every Product. Ghana.</p>
+    <nav>
+      <a href="./index.html">Home</a>
+      <a href="./pages/login.html">Login</a>
+      <a href="./pages/signup.html">Become a Seller</a>
+      <a href="./pages/seller-dashboard.html">Seller Dashboard</a>
+    </nav>
+  </header>
+<div style="background:#00a651;color:white;padding:50px 20px;text-align:center">
+<h1 style="font-size:40px;margin:10px 0">Shop Ghana, Delivered Fast 🇬🇭</h1>
+<p style="font-size:18px">Phones, Rice, Chairs, Sneakers - Cash on Delivery in Accra</p>
+<a href="pages/shop.html" style="background:white;color:#00a651;padding:15px 30px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block;margin-top:15px">Shop Now -></a>
+</div>
+
+  <main>
+    <section>
+      <h2>Shop By Region</h2>
+      <p>Choose your region to see products from your community.</p>
+      <div id="regionGrid" class="grid"></div>
+    </section>
+
+    <section>
+      <h2>Latest Products</h2>
+      <div id="productGrid" class="grid">
+        <p>No products yet. Be the first seller!</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { REGIONS } from "./js/regions.js";
+    const grid = document.getElementById("regionGrid");
+    grid.innerHTML = REGIONS.map(r => `
+      <a href="./pages/shop.html?region=${encodeURIComponent(r.name)}" class="card">
+        <h3>${r.name}</h3>
+        <p>${r.districts.join(" • ")}</p>
+      </a>
+    `).join("");
+  </script>
+</body>
+</html>
+

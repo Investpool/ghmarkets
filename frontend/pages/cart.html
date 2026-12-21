@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart - GHMarkets</title>
+<style>
+body{font-family:Arial;margin:0;background:#f1f5f9}
+.top{background:#16a34a;color:white;padding:20px;text-align:center}
+.top a{color:white;margin:0 10px}
+.box{background:white;max-width:600px;margin:20px auto;padding:20px;border-radius:12px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eee}
+button{background:#16a34a;color:white;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;font-weight:bold}
+.del{background:#ef4444}
+</style>
+</head>
+<body>
+<div class="top">
+<h1>🛒 Your Cart</h1>
+<a href="shop.html">Continue Shopping</a> | <a href="index.html">Home</a>
+</div>
+
+<div class="box">
+<div id="cartItems"></div>
+<h2 id="total">Total: GHS 0</h2>
+<button onclick="goCheckout()" id="checkoutBtn">Proceed to Checkout →</button>
+<button onclick="clearCart()" style="background:#94a3b8;margin-top:10px">Clear Cart</button>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+const div = document.getElementById('cartItems');
+let total = 0;
+
+function renderCart(){
+  cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  total = 0;
+  if(cart.length === 0){
+    div.innerHTML = '<p>Your cart is empty. Go to Shop and add something!</p>';
+    document.getElementById('total').innerText = 'Total: GHS 0';
+    document.getElementById('checkoutBtn').style.display = 'none';
+    return;
+  }
+  div.innerHTML = '';
+  cart.forEach((item, i) => {
+    total += Number(item.price);
+    div.innerHTML += '<div class="item"><div><b>' + item.name + '</b><br>GHS ' + item.price + '</div><button class="del" onclick="removeItem(' + i + ')">Remove</button></div>';
+  });
+  document.getElementById('total').innerText = 'Total: GHS ' + total;
+}
+
+function removeItem(i){
+  cart.splice(i, 1);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  renderCart();
+}
+
+function clearCart(){
+  if(!confirm('Clear cart?')) return;
+  localStorage.removeItem('cart');
+  renderCart();
+}
+
+function goCheckout(){
+  window.location.href = 'checkout.html';
+}
+
+renderCart();
+</script>
+</body>
+</html>
+

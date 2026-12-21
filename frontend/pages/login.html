@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Login - GHMarkets</title>
+    <style>
+      body {
+        font-family: Arial;
+        background: #f5f5f5;
+        display: flex;
+        justify-content: center;
+        padding-top: 60px;
+      }
+      .card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        width: 340px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+      input {
+        width: 100%;
+        padding: 12px;
+        margin: 8px 0;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        background: #00a651;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      a {
+        color: #00a651;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>Welcome Back</h2>
+      <p>Login to GHMarkets 🇬🇭</p>
+      <input id="email" placeholder="Email" type="email" />
+      <input id="password" placeholder="Password" type="password" />
+      <button onclick="login()">Login</button>
+      <p id="msg"></p>
+      <p>No account? <a href="signup.html">Sign Up</a></p>
+    </div>
+    <script>
+      async function login() {
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+        const msg = document.getElementById("msg");
+        msg.innerText = "Logging in...";
+        try {
+          const res = await fetch("http://localhost:5000/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+          if (res.ok) {
+            localStorage.setItem("gh_token", data.token);
+            localStorage.setItem("gh_user", JSON.stringify(data.user));
+            msg.innerText = "Login success! Welcome " + data.user.name;
+            localStorage.setItem('ghmarkets_user', JSON.stringify(data.user));
+            setTimeout(() => {
+              window.location.href = 'seller-dashboard.html';
+            }, 1000);
+          } else {
+            msg.innerText =
+              data.message ||
+              "Login failed - try Demo Mode: use the account you just created on signup";
+          }
+        } catch (e) {
+          // DEMO MODE
+          const saved = JSON.parse(localStorage.getItem("gh_user") || "{}");
+          if (saved.email === email) {
+            msg.innerText = "Demo Login Success! Welcome " + saved.name;
+          } else {
+            msg.innerText = "Backend down + no demo user found. Signup first.";
+          }
+        }
+      }
+    </script>
+  </body>
+</html>

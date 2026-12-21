@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Sign Up - GHMarkets</title>
+    <style>
+      body {
+        font-family: Arial;
+        background: #f5f5f5;
+        display: flex;
+        justify-content: center;
+        padding-top: 60px;
+      }
+      .card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        width: 340px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+      input {
+        width: 100%;
+        padding: 12px;
+        margin: 8px 0;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        background: #00a651;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      a {
+        color: #00a651;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>Create Account</h2>
+      <p>Join GHMarkets 🇬🇭</p>
+      <input id="name" placeholder="Full Name" />
+      <input id="email" placeholder="Email" type="email" />
+      <input id="password" placeholder="Password" type="password" />
+      <button onclick="signup()">Create Account</button>
+      <p id="msg"></p>
+      <p>Already have account? <a href="login.html">Login</a></p>
+    </div>
+    <script>
+      async function signup() {
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+        const msg = document.getElementById("msg");
+        if (!name || !email || !password) {
+          msg.innerText = "Fill all fields";
+          return;
+        }
+        msg.innerText = "Creating account...";
+        try {
+          const res = await fetch("http://localhost:5000/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, password }),
+          });
+          const data = await res.json();
+          if (res.ok) {
+            localStorage.setItem("gh_token", data.token);
+            localStorage.setItem("gh_user", JSON.stringify(data.user));
+            msg.innerText = "Account created! Redirecting...";
+            setTimeout(() => (window.location.href = "login.html"), 1000);
+          } else {
+            // DEMO MODE when Mongo is down - so you can still test UI
+            msg.innerText =
+              "Backend down (MongoDB) - Saved in Demo Mode. Go to Login.";
+            localStorage.setItem("gh_user", JSON.stringify({ name, email }));
+          }
+        } catch (e) {
+          msg.innerText = "Backend not running - Saved in Demo Mode.";
+          localStorage.setItem("gh_user", JSON.stringify({ name, email }));
+        }
+      }
+    </script>
+  </body>
+</html>

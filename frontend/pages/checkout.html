@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout - GHMarkets</title>
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<style>
+body{font-family:Arial;margin:0;background:#f1f5f9}
+.top{background:#16a34a;color:white;padding:20px;text-align:center}
+.top a{color:white}
+.box{background:white;max-width:500px;margin:20px auto;padding:20px;border-radius:12px}
+.item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
+input{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{background:#16a34a;color:white;border:none;padding:14px;border-radius:8px;cursor:pointer;width:100%;font-weight:bold;font-size:16px}
+</style>
+</head>
+<body>
+<div class="top">
+<h1>💳 Checkout</h1>
+<a href="shop.html">Back to Shop</a> | <a href="cart.html">Cart</a>
+</div>
+
+<div class="box">
+<h3>Your Order</h3>
+<div id="orderItems"></div>
+<h2 id="total">Total: GHS 0</h2>
+
+<h3>Pay with MoMo</h3>
+<input id="buyerName" placeholder="Your Full Name">
+<input id="buyerEmail" placeholder="Email e.g. you@gmail.com" type="email">
+<input id="buyerPhone" placeholder="MoMo Number e.g. 0241234567">
+<button onclick="payWithPaystack()">Pay with MoMo / Card</button>
+<p id="msg" style="text-align:center"></p>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+let total = 0;
+const orderDiv = document.getElementById('orderItems');
+if(cart.length === 0){
+  orderDiv.innerHTML = '<p>Cart is empty. Go to Shop first.</p>';
+} else {
+  cart.forEach(item => {
+    total += Number(item.price);
+    orderDiv.innerHTML += '<div class="item"><span>' + item.name + '</span><b>GHS ' + item.price + '</b></div>';
+  });
+}
+document.getElementById('total').innerText = 'Total: GHS ' + total;
+
+// Fill email if logged in
+const user = JSON.parse(localStorage.getItem('ghmarkets_user') || '{}');
+if(user.email) document.getElementById('buyerEmail').value = user.email;
+
+function payWithPaystack(){
+  const name = document.getElementById('buyerName').value.trim();
+  const email = document.getElementById('buyerEmail').value.trim();
+  const phone = document.getElementById('buyerPhone').value.trim();
+  if(!name || !email || !phone){ alert('Please fill name, email and MoMo number'); return; }
+  if(total <= 0){ alert('Cart is empty'); return; }
+
+  const handler = PaystackPop.setup({
+    key: 'pk_test_dffb19b7d5141cbf428e78d4faeb766f89940980',
+    email: email,
+    amount: total * 100,
+    currency: 'GHS',
+    ref: 'GHM-' + Math.floor(Math.random() * 1000000000),
+    metadata: { custom_fields: [{ display_name: "MoMo Number", variable_name: "momo", value: phone }, { display_name: "Buyer", variable_name: "buyer", value: name }] },
+    callback: function(response){
+      document.getElementById('msg').innerText = '✅ Payment Successful! Ref: ' + response.reference;
+      localStorage.removeItem('cart');
+      setTimeout(() => { window.location.href = 'shop.html'; }, 2000);
+    },
+    onClose: function(){
+      document.getElementById('msg').innerText = 'Payment cancelled.';
+    }
+  });
+  handler.openIframe();
+}
+</script>
+</body>
+</html>
+
