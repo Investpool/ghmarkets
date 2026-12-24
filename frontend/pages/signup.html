@@ -1,90 +1,142 @@
-<!doctype html>
-<html>
-  <head>
-    <title>Sign Up - GHMarkets</title>
-    <style>
-      body {
-        font-family: Arial;
-        background: #f5f5f5;
-        display: flex;
-        justify-content: center;
-        padding-top: 60px;
-      }
-      .card {
-        background: white;
-        padding: 30px;
-        border-radius: 12px;
-        width: 340px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-      }
-      input {
-        width: 100%;
-        padding: 12px;
-        margin: 8px 0;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        box-sizing: border-box;
-      }
-      button {
-        width: 100%;
-        padding: 12px;
-        background: #00a651;
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-weight: bold;
-        cursor: pointer;
-      }
-      a {
-        color: #00a651;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="card">
-      <h2>Create Account</h2>
-      <p>Join GHMarkets 🇬🇭</p>
-      <input id="name" placeholder="Full Name" />
-      <input id="email" placeholder="Email" type="email" />
-      <input id="password" placeholder="Password" type="password" />
-      <button onclick="signup()">Create Account</button>
-      <p id="msg"></p>
-      <p>Already have account? <a href="login.html">Login</a></p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account - GHMarkets</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .container { max-width: 450px; margin: 30px auto; padding: 20px; background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .container h2 { text-align: center; }
+    .container p.sub { text-align: center; color: #666; font-size: 14px; }
+    label { font-weight: 600; font-size: 14px; }
+    input, select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-size: 15px; margin-top: 4px; box-sizing: border-box; }
+    .field { margin-bottom: 12px; }
+    .role-btns { display: flex; gap: 10px; margin-top: 5px; }
+    .role-btns button { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #ddd; background: #fff; font-weight: bold; cursor: pointer; }
+    .role-btns button.active { border: 2px solid #008000; background: #eaffea; }
+    .submit { width: 100%; padding: 14px; background: #008000; color: #fff; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
+    #error { background: #ffe0e0; color: #c00; padding: 10px; border-radius: 8px; display: none; }
+    small { color: #666; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Create Account</h2>
+  <p class="sub">Join GHMarkets</p>
+  <p id="error"></p>
+
+  <form id="signupForm">
+    <!-- BUYER / SELLER -->
+    <div class="field">
+      <label>I am a *</label>
+      <div class="role-btns">
+        <button type="button" id="buyerBtn" class="active" onclick="setRole('buyer')">🛒 Buyer</button>
+        <button type="button" id="sellerBtn" onclick="setRole('seller')">🏪 Seller</button>
+      </div>
     </div>
-    <script>
-      async function signup() {
-        const name = document.getElementById("name").value;
-        const email = document.getElementById("email").value;
-        const password = document.getElementById("password").value;
-        const msg = document.getElementById("msg");
-        if (!name || !email || !password) {
-          msg.innerText = "Fill all fields";
-          return;
-        }
-        msg.innerText = "Creating account...";
-        try {
-          const res = await fetch("http://localhost:5000/api/auth/register", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name, email, password }),
-          });
-          const data = await res.json();
-          if (res.ok) {
-            localStorage.setItem("gh_token", data.token);
-            localStorage.setItem("gh_user", JSON.stringify(data.user));
-            msg.innerText = "Account created! Redirecting...";
-            setTimeout(() => (window.location.href = "login.html"), 1000);
-          } else {
-            // DEMO MODE when Mongo is down - so you can still test UI
-            msg.innerText =
-              "Backend down (MongoDB) - Saved in Demo Mode. Go to Login.";
-            localStorage.setItem("gh_user", JSON.stringify({ name, email }));
-          }
-        } catch (e) {
-          msg.innerText = "Backend not running - Saved in Demo Mode.";
-          localStorage.setItem("gh_user", JSON.stringify({ name, email }));
-        }
+
+    <div class="field">
+      <label>Full Name *</label>
+      <input id="name" type="text" placeholder="e.g. Hubert Bonney" required>
+    </div>
+
+    <div class="field">
+      <label>Contact Phone Number *</label>
+      <input id="phone" type="tel" placeholder="e.g. 024 123 4567" required>
+      <small>Buyers will call / WhatsApp you on this number.</small>
+    </div>
+
+    <div class="field">
+      <label>Email (Optional)</label>
+      <input id="email" type="email" placeholder="you@gmail.com">
+    </div>
+
+    <div class="field">
+      <label>Password *</label>
+      <input id="password" type="password" placeholder="Create password" required>
+    </div>
+
+    <!-- REGION - Self inputted -->
+    <div class="field">
+      <label>Region *</label>
+      <input id="region" type="text" placeholder="e.g. Greater Accra, Ashanti, Volta" required>
+    </div>
+
+    <div class="field">
+      <label>District (Optional)</label>
+      <input id="district" type="text" placeholder="e.g. Ga East, Tema Metro">
+    </div>
+
+    <!-- COMMUNITY - Self inputted -->
+    <div class="field">
+      <label>Community / Town *</label>
+      <input id="community" type="text" placeholder="e.g. Madina, Tema, Kasoa, Kumasi" required>
+    </div>
+
+    <button type="submit" class="submit" id="submitBtn">Create Account</button>
+  </form>
+
+  <p style="text-align:center; margin-top:15px;">
+    Already have account? <a href="login.html" style="color:#008000; font-weight:bold;">Login</a>
+  </p>
+</div>
+
+<script>
+  let selectedRole = "buyer";
+
+  function setRole(role) {
+    selectedRole = role;
+    document.getElementById("buyerBtn").classList.toggle("active", role === "buyer");
+    document.getElementById("sellerBtn").classList.toggle("active", role === "seller");
+  }
+
+  document.getElementById("signupForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorEl = document.getElementById("error");
+    const btn = document.getElementById("submitBtn");
+    errorEl.style.display = "none";
+    btn.textContent = "Creating Account...";
+    btn.disabled = true;
+
+    const data = {
+      name: document.getElementById("name").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      password: document.getElementById("password").value,
+      role: selectedRole,
+      region: document.getElementById("region").value.trim(),
+      district: document.getElementById("district").value.trim(),
+      community: document.getElementById("community").value.trim(),
+    };
+
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || "Registration failed");
+
+      localStorage.setItem("token", result.token);
+      localStorage.setItem("user", JSON.stringify(result.user));
+
+      if (result.user.role === "seller") {
+        window.location.href = "seller-dashboard.html";
+      } else {
+        window.location.href = "index.html";
       }
-    </script>
-  </body>
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.style.display = "block";
+      btn.textContent = "Create Account";
+      btn.disabled = false;
+    }
+  });
+</script>
+
+</body>
 </html>
+

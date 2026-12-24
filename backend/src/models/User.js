@@ -1,14 +1,48 @@
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  phone: { type: String, required: true, unique: true },
-  email: { type: String },
-  password: { type: String, required: true },
-  role: { type: String, enum: ["buyer", "seller", "admin"], default: "buyer" },
-  region: String,
-  district: String,
-  community: String,
+  name: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  phone: {
+    type: String,
+    required: true,
+    unique: true,
+    trim: true
+  },
+  email: {
+    type: String,
+    trim: true,
+    lowercase: true,
+    default: ""
+  },
+  password: {
+    type: String,
+    required: true
+  },
+  role: {
+    type: String,
+    enum: ["buyer", "seller", "admin"],
+    default: "buyer"
+  },
+  // --- Location - self inputted by user ---
+  region: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  district: {
+    type: String,
+    trim: true,
+    default: ""
+  },
+  community: {
+    type: String,
+    required: true,
+    trim: true
+  },
 }, { timestamps: true });
 
 export default mongoose.model("User", userSchema);

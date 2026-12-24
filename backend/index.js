@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
+import authRoutes from "./src/routes/auth.js";
 import { fileURLToPath } from "url";
 
 
@@ -65,6 +66,8 @@ app.post("/api/auth/login", async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
+
+app.use("api/auth", authRoutes);
 
 app.listen(PORT, () => {
   console.log(`GHMarkets LIVE ON ${PORT}`);
