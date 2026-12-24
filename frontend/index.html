@@ -97,6 +97,17 @@
         padding: 10px 16px;
         border-radius: 8px;
       }
+      /* MOBILE FIX */
+@media (max-width: 600px) {
+  .topbar { flex-direction: column; text-align: center; gap: 12px; }
+  .topbar a { margin: 0 8px; font-size: 15px; display: inline-block; }
+  .sell-btn { display: inline-block; margin-top: 8px !important; }
+  .hero h1 { font-size: 26px; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { padding: 10px; }
+  .card img { height: 130px; }
+  .card h3 { font-size: 16px; }
+}
     </style>
   </head>
   <body>
