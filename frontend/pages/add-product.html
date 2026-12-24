@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Product - GHMarkets</title>
+    <style>
+      body {
+        font-family: Arial;
+        background: #f5f5f5;
+        margin: 0;
+      }
+      .topbar {
+        background: #008000;
+        color: #fff;
+        padding: 15px 20px;
+      }
+      .topbar a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: bold;
+      }
+      .container {
+        max-width: 550px;
+        margin: 20px auto;
+        background: #fff;
+        padding: 25px;
+        border-radius: 12px;
+      }
+      label {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        margin: 5px 0 15px;
+        box-sizing: border-box;
+        font-size: 15px;
+      }
+      .submit {
+        width: 100%;
+        padding: 14px;
+        background: #008000;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      #error {
+        background: #ffe0e0;
+        color: #c00;
+        padding: 10px;
+        border-radius: 8px;
+        display: none;
+      }
+      #preview {
+        width: 100%;
+        max-height: 250px;
+        object-fit: cover;
+        border-radius: 8px;
+        display: none;
+        margin-bottom: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <a href="seller-dashboard.html">← Back to Dashboard</a>
+    </div>
+
+    <div class="container">
+      <h2>Add New Product</h2>
+      <p id="sellerInfo" style="color: #666; font-size: 14px"></p>
+      <p id="error"></p>
+
+      <form id="productForm">
+        <label>Product Name *</label>
+        <input id="name" placeholder="e.g. Fresh Tomatoes" required />
+
+        <label>Price (GH₵) *</label>
+        <input
+          id="price"
+          type="number"
+          step="0.01"
+          placeholder="e.g. 50"
+          required
+        />
+
+        <label>Category *</label>
+        <select id="category" required>
+          <option value="">Select...</option>
+          <option>Food & Groceries</option>
+          <option>Fashion</option>
+          <option>Electronics</option>
+          <option>Home & Kitchen</option>
+          <option>Beauty</option>
+          <option>Other</option>
+        </select>
+
+        <label>Description</label>
+        <textarea
+          id="description"
+          rows="3"
+          placeholder="Describe your product..."
+        ></textarea>
+
+        <label>Stock Quantity *</label>
+        <input id="stock" type="number" value="1" min="1" required />
+
+        <label>Product Photo</label>
+        <input id="image" type="file" accept="image/*" />
+        <img id="preview" />
+
+        <button type="submit" class="submit" id="btn">Add Product</button>
+      </form>
+    </div>
+
+    <script>
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = localStorage.getItem("token");
+      if (!user || !token) window.location.href = "login.html";
+
+      document.getElementById("sellerInfo").textContent =
+        `Selling as ${user.name} - ${user.community}, ${user.region} | ${user.phone}`;
+
+      document.getElementById("image").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = document.getElementById("preview");
+            img.src = ev.target.result;
+            img.style.display = "block";
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      document
+        .getElementById("productForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const errorEl = document.getElementById("error");
+          const btn = document.getElementById("btn");
+          errorEl.style.display = "none";
+          btn.textContent = "Adding...";
+          btn.disabled = true;
+
+          const formData = new FormData();
+          formData.append("name", document.getElementById("name").value.trim());
+          formData.append("price", document.getElementById("price").value);
+          formData.append(
+            "category",
+            document.getElementById("category").value,
+          );
+          formData.append(
+            "description",
+            document.getElementById("description").value.trim(),
+          );
+          formData.append("stock", document.getElementById("stock").value);
+          // auto-fill seller location
+          formData.append("region", user.region);
+          formData.append("community", user.community);
+          formData.append("phone", user.phone);
+
+          const fileInput = document.getElementById("image");
+          if (fileInput.files[0]) formData.append("image", fileInput.files[0]);
+
+          try {
+            const res = await fetch("/api/products", {
+              method: "POST",
+              headers: { Authorization: "Bearer " + token },
+              body: formData,
+            });
+            const result = await res.json();
+            if (!res.ok)
+              throw new Error(result.message || "Failed to add product");
+
+            alert("Product added!");
+            window.location.href = "seller-dashboard.html";
+          } catch (err) {
+            errorEl.textContent = err.message;
+            errorEl.style.display = "block";
+            btn.textContent = "Add Product";
+            btn.disabled = false;
+          }
+        });
+    </script>
+  </body>
+</html>

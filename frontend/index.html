@@ -1,53 +1,183 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GHMarkets - Buy From Your Community</title>
-  <link rel="stylesheet" href="./css/style.css">
-</head>
-<body>
-  <header>
-    <h1>GH<span>Markets</span></h1>
-    <p>Every Community. Every Product. Ghana.</p>
-    <nav>
-      <a href="./index.html">Home</a>
-      <a href="./pages/login.html">Login</a>
-      <a href="./pages/signup.html">Become a Seller</a>
-      <a href="./pages/seller-dashboard.html">Seller Dashboard</a>
-    </nav>
-  </header>
-<div style="background:#00a651;color:white;padding:50px 20px;text-align:center">
-<h1 style="font-size:40px;margin:10px 0">Shop Ghana, Delivered Fast 🇬🇭</h1>
-<p style="font-size:18px">Phones, Rice, Chairs, Sneakers - Cash on Delivery in Accra</p>
-<a href="pages/shop.html" style="background:white;color:#00a651;padding:15px 30px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block;margin-top:15px">Shop Now -></a>
-</div>
-
-  <main>
-    <section>
-      <h2>Shop By Region</h2>
-      <p>Choose your region to see products from your community.</p>
-      <div id="regionGrid" class="grid"></div>
-    </section>
-
-    <section>
-      <h2>Latest Products</h2>
-      <div id="productGrid" class="grid">
-        <p>No products yet. Be the first seller!</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GHMarkets - Buy & Sell in Ghana</title>
+    <style>
+      body {
+        font-family: Arial;
+        background: #f5f5f5;
+        margin: 0;
+      }
+      .topbar {
+        background: #004d00;
+        color: #fff;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .topbar a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: bold;
+        margin-left: 15px;
+      }
+      .hero {
+        background: #008000;
+        color: #fff;
+        text-align: center;
+        padding: 40px 20px;
+      }
+      .hero h1 {
+        margin: 0 0 10px;
+        font-size: 32px;
+      }
+      .hero input {
+        width: 90%;
+        max-width: 500px;
+        padding: 14px;
+        border-radius: 8px;
+        border: none;
+        font-size: 16px;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 20px auto;
+        padding: 0 15px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 15px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      }
+      .card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #eee;
+      }
+      .price {
+        font-weight: bold;
+        font-size: 18px;
+      }
+      .loc {
+        color: #666;
+        font-size: 13px;
+      }
+      .btn {
+        display: block;
+        padding: 11px;
+        margin-top: 8px;
+        border-radius: 8px;
+        color: #fff;
+        text-decoration: none;
+        font-weight: bold;
+      }
+      .call {
+        background: #008000;
+      }
+      .whatsapp {
+        background: #25d366;
+      }
+      .sell-btn {
+        background: #ffcc00;
+        color: #000 !important;
+        padding: 10px 16px;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div><strong>🇬🇭 GHMarkets</strong></div>
+      <div>
+        <a href="index.html">Home</a>
+        <a href="pages/shop.html">Shop</a>
+        <a href="pages/login.html">Seller Login</a>
+        <a class="sell-btn" href="pages/signup.html">Sell on GHMarkets</a>
       </div>
-    </section>
-  </main>
+    </div>
 
-  <script type="module">
-    import { REGIONS } from "./js/regions.js";
-    const grid = document.getElementById("regionGrid");
-    grid.innerHTML = REGIONS.map(r => `
-      <a href="./pages/shop.html?region=${encodeURIComponent(r.name)}" class="card">
-        <h3>${r.name}</h3>
-        <p>${r.districts.join(" • ")}</p>
-      </a>
-    `).join("");
-  </script>
-</body>
+    <div class="hero">
+      <h1>Buy & Sell in Your Community</h1>
+      <p>Contact sellers directly by Call or WhatsApp. No middleman.</p>
+      <input
+        id="search"
+        placeholder="Search House, Car, Nkaase, Tsito, Ashanti, Volta..."
+      />
+    </div>
+
+    <div class="container">
+      <h2>Latest Products</h2>
+      <div id="products" class="grid"><p>Loading products...</p></div>
+    </div>
+
+    <script>
+      let allProducts = [];
+
+      async function loadProducts() {
+        const box = document.getElementById("products");
+        try {
+          const res = await fetch("/api/products");
+          allProducts = await res.json();
+          render(allProducts);
+        } catch (err) {
+          box.innerHTML = "<p>Failed to load. Is backend running?</p>";
+        }
+      }
+
+      function render(list) {
+        const box = document.getElementById("products");
+        if (!list.length) {
+          box.innerHTML = "<p>No products yet. Be the first seller!</p>";
+          return;
+        }
+
+        box.innerHTML = list
+          .map((p) => {
+            const phone = (p.phone || "").replace(/\s/g, "");
+            const waPhone = phone.startsWith("0")
+              ? "233" + phone.slice(1)
+              : phone;
+            return `
+      <div class="card">
+        ${p.image ? `<img src="${p.image}">` : `<div style="height:180px;display:flex;align-items:center;justify-content:center;font-size:50px;">🛒</div>`}
+        <h3>${p.name || p.title}</h3>
+        <p class="price">GHS ${p.price}</p>
+        <p class="loc">📍 ${p.community || ""}, ${p.region || ""}<br>👤 ${p.sellerName || "Seller"}</p>
+        <a class="btn call" href="tel:${phone}">📞 Call ${phone}</a>
+        <a class="btn whatsapp" target="_blank" href="https://wa.me/${waPhone}?text=Hello, I saw your ${encodeURIComponent(p.name || p.title)} on GHMarkets">💬 WhatsApp Seller</a>
+      </div>`;
+          })
+          .join("");
+      }
+
+      document.getElementById("search").addEventListener("input", (e) => {
+        const q = e.target.value.toLowerCase();
+        render(
+          allProducts.filter(
+            (p) =>
+              (p.name || "").toLowerCase().includes(q) ||
+              (p.community || "").toLowerCase().includes(q) ||
+              (p.region || "").toLowerCase().includes(q) ||
+              (p.category || "").toLowerCase().includes(q),
+          ),
+        );
+      });
+
+      loadProducts();
+    </script>
+  </body>
 </html>
-

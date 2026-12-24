@@ -1,109 +1,198 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Seller Dashboard - GHMarkets</title>
-<style>
-body{font-family:Arial;margin:0;background:#f1f5f9}
-.top{background:#16a34a;color:white;padding:20px;text-align:center}
-.top a{color:white}
-.cards{display:flex;gap:15px;justify-content:center;flex-wrap:wrap;margin:20px}
-.card{background:white;padding:20px;border-radius:12px;width:180px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
-.box{background:white;max-width:600px;margin:20px auto;padding:20px;border-radius:12px}
-input{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
-button{background:#16a34a;color:white;border:none;padding:12px;border-radius:8px;cursor:pointer;width:100%;font-weight:bold}
-.product{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:8px;margin:8px 0}
-.product img{width:50px;height:50px;object-fit:cover;border-radius:8px}
-.del{background:#ef4444;padding:8px 12px;width:auto}
-</style>
-</head>
-<body>
-<div class="top">
-<h1 id="shopTitle">My Shop GH</h1>
-<p id="sellerInfo">Seller Dashboard - GHMarkets</p>
-<a href="shop.html">View My Shop</a> | <a href="index.html">Home</a>
-</div>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seller Dashboard - GHMarkets</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        margin: 0;
+      }
+      .topbar {
+        background: #008000;
+        color: #fff;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .topbar a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: bold;
+        margin-left: 15px;
+      }
+      .container {
+        max-width: 1000px;
+        margin: 20px auto;
+        padding: 0 15px;
+      }
+      .card {
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 20px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+      }
+      .stat {
+        background: #eaffea;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+      }
+      .stat h3 {
+        margin: 0;
+        font-size: 28px;
+        color: #008000;
+      }
+      .btn {
+        display: inline-block;
+        padding: 12px 20px;
+        background: #008000;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: none;
+        margin-right: 10px;
+        margin-top: 10px;
+      }
+      .btn-red {
+        background: #c00;
+      }
+      .product {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #eee;
+      }
+      .product img {
+        width: 80px !important;
+        height: 80px !important;
+        object-fit: cover !important;
+        border-radius: 8px;
+        flex-shrink: 0;
+      }
+      .product > div:first-child {
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div><strong>GHMarkets</strong> - Seller Dashboard</div>
+      <div>
+        <a href="../index.html">Home</a>
+        <a href="add-product.html">+ Add Product</a>
+        <a href="#" onclick="logout()">Logout</a>
+      </div>
+    </div>
 
-<div class="cards">
-<div class="card"><b id="totalProducts">0</b><br>Products</div>
-<div class="card"><b id="totalSales">GHS 0</b><br>Total Sales</div>
-<div class="card"><b id="totalOrders">0</b><br>Orders</div>
-</div>
+    <div class="container">
+      <!-- THIS NOW SHOWS THE NEW SELLER, NOT KOFI DEE -->
+      <div class="card">
+        <h1 id="shopName">My Shop</h1>
+        <p id="welcomeText">Welcome</p>
+        <p id="locationText" style="color: #666"></p>
+        <a href="add-product.html" class="btn">+ Add New Product</a>
+        <button class="btn btn-red" onclick="logout()">Logout</button>
+      </div>
 
-<div class="box">
-<h3>➕ Add New Product</h3>
-<input id="pName" placeholder="Product Name e.g. iPhone 13">
-<input id="pPrice" type="number" placeholder="Price in GHS e.g. 5300">
-<input id="pImage" placeholder="Image: type phone / car / house OR paste photo link">
-<button onclick="addProduct()">Add Product</button>
-</div>
+      <div class="card">
+        <h2>Overview</h2>
+        <div class="stats">
+          <div class="stat">
+            <h3 id="totalProducts">0</h3>
+            <p>My Products</p>
+          </div>
+          <div class="stat">
+            <h3 id="totalViews">0</h3>
+            <p>Total Views</p>
+          </div>
+          <div class="stat">
+            <h3 id="phoneText">-</h3>
+            <p style="font-size: 12px">Contact Phone</p>
+          </div>
+        </div>
+      </div>
 
-<div class="box">
-<h3>My Products</h3>
-<div id="productList"></div>
-</div>
+      <div class="card">
+        <h2>My Products</h2>
+        <div id="myProducts"><p>Loading your products...</p></div>
+      </div>
+    </div>
 
-<script>
-const loggedUser = JSON.parse(localStorage.getItem('ghmarkets_user') || '{}');
-if (loggedUser.name) {
-  document.getElementById('shopTitle').innerText = loggedUser.name + "'s Shop";
-  document.getElementById('sellerInfo').innerText = "Welcome, " + loggedUser.name + " (" + loggedUser.email + ")";
-}
+    <script>
+      // 1. Get the seller who just registered / logged in
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = localStorage.getItem("token");
 
-let products = JSON.parse(localStorage.getItem('sellerProducts') || '[]');
+      // 2. If no seller, go to login
+      if (!user || !token) {
+        window.location.href = "login.html";
+      }
 
-function renderProducts(){
-  const list = document.getElementById('productList');
-  // Only show MY products
-  const myProducts = products.filter(p => p.seller === loggedUser.email || !p.seller && products.length < 3);
-  document.getElementById('totalProducts').innerText = myProducts.length;
-  if(myProducts.length === 0){ list.innerHTML = '<p>No products yet. Add one above!</p>'; return; }
-  list.innerHTML = '';
-  myProducts.forEach((p) => {
-    // Find real index in full array for delete
-    const realIndex = products.indexOf(p);
-    let imgHtml = '';
-    if(p.image && p.image.startsWith('http')){
-      imgHtml = '<img src="' + p.image + '">';
-    } else {
-      imgHtml = '<span style="font-size:30px">' + (p.image || '🛍️') + '</span>';
-    }
-    list.innerHTML += '<div class="product"><div style="display:flex;gap:10px;align-items:center">' + imgHtml + '<div><b>' + p.name + '</b><br>GHS ' + p.price + '</div></div><button class="del" onclick="deleteProduct(' + realIndex + ')">Delete</button></div>';
-  });
-}
+      // 3. Show THIS seller's name - Delali, not Kofi Dee
+      document.getElementById("shopName").textContent = user.name + "'s Shop";
+      document.getElementById("welcomeText").textContent =
+        "Welcome, " + user.name;
+      document.getElementById("locationText").textContent =
+        `📍 ${user.community}, ${user.district ? user.district + ", " : ""}${user.region} | 📞 ${user.phone}`;
+      document.getElementById("phoneText").textContent = user.phone;
+      document.getElementById("phoneText").style.fontSize = "16px";
 
+      function logout() {
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+        window.location.href = "login.html";
+      }
 
-function addProduct(){
-  let name = document.getElementById('pName').value.trim();
-  let price = document.getElementById('pPrice').value;
-  let image = document.getElementById('pImage').value.trim();
-  if(!name || !price){ alert('Please enter name and price'); return; }
-  let low = image.toLowerCase();
-  if(low.includes('phone') || low.includes('iphone')) image = '📱';
-  else if(low.includes('car') || low.includes('toyota') || low.includes('rav')) image = '🚗';
-  else if(low.includes('house') || low.includes('home')) image = '🏠';
-  else if(low.includes('shoe')) image = '👟';
-  else if(low.includes('shirt') || low.includes('cloth')) image = '👕';
-  else if(!image) image = '🛍️';
-  products.push({name, price, image, seller: loggedUser.email, sellerName: loggedUser.name});
-  localStorage.setItem('sellerProducts', JSON.stringify(products));
-  document.getElementById('pName').value = '';
-  document.getElementById('pPrice').value = '';
-  document.getElementById('pImage').value = '';
-  renderProducts();
-  alert('Product added!');
-}
+      // 4. Load only this seller's products
+      async function loadMyProducts() {
+        const box = document.getElementById("myProducts");
+        try {
+          const res = await fetch("/api/products/my", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          if (!res.ok) throw new Error("No products endpoint yet");
+          const products = await res.json();
 
-function deleteProduct(i){
-  if(!confirm('Delete this product?')) return;
-  products.splice(i, 1);
-  localStorage.setItem('sellerProducts', JSON.stringify(products));
-  renderProducts();
-}
+          document.getElementById("totalProducts").textContent =
+            products.length;
 
-renderProducts();
-</script>
-</body>
+          if (products.length === 0) {
+            box.innerHTML = `<p>You have no products yet.</p><a href="add-product.html" class="btn">Add Your First Product</a>`;
+            return;
+          }
+
+          box.innerHTML = products
+            .map(
+              (p) => `
+        <div class="product">
+          <div><strong>${p.name || p.title}</strong><br><small>GH₵ ${p.price} - ${p.community || user.community}</small></div>
+          <div>${p.image ? `<img src="${p.image}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;">` : ""}</div>
+        </div>
+      `,
+            )
+            .join("");
+        } catch (err) {
+          // If /api/products/my doesn't exist yet, don't break dashboard
+          document.getElementById("totalProducts").textContent = "0";
+          box.innerHTML = `<p>You have no products yet.</p><a href="add-product.html" class="btn">Add Your First Product</a>`;
+        }
+      }
+
+      loadMyProducts();
+    </script>
+  </body>
 </html>
-

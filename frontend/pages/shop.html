@@ -1,65 +1,160 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shop - GHMarkets</title>
-<style>
-body{font-family:Arial;margin:0;background:#f1f5f9}
-.top{background:#16a34a;color:white;padding:20px;text-align:center}
-.top a{color:white;margin:0 10px}
-.grid{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;padding:20px}
-.card{background:white;padding:20px;border-radius:12px;width:200px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
-.card img{width:100%;height:140px;object-fit:cover;border-radius:10px}
-button{background:#16a34a;color:white;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;width:100%;font-weight:bold}
-</style>
-</head>
-<body>
-<div class="top">
-<h1>🛒 GHMarkets Shop</h1>
-<a href="index.html">Home</a> | <a href="seller-dashboard.html">Seller Dashboard</a> | <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
-</div>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shop - GHMarkets</title>
+    <style>
+      body {
+        font-family: Arial;
+        background: #f5f5f5;
+        margin: 0;
+      }
+      .topbar {
+        background: #004d00;
+        color: #fff;
+        padding: 15px 20px;
+        text-align: center;
+      }
+      .topbar a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: bold;
+        margin: 0 15px;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 20px auto;
+        padding: 0 15px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 15px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      }
+      .card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #eee;
+      }
+      .price {
+        font-weight: bold;
+        font-size: 18px;
+      }
+      .loc {
+        color: #666;
+        font-size: 13px;
+      }
+      .btn {
+        display: block;
+        padding: 11px;
+        margin-top: 8px;
+        border-radius: 8px;
+        color: #fff;
+        text-decoration: none;
+        font-weight: bold;
+      }
+      .call {
+        background: #008000;
+      }
+      .whatsapp {
+        background: #25d366;
+      }
+      input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        margin-bottom: 20px;
+        box-sizing: border-box;
+      }
+      .card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <a href="../index.html">Home</a> | <a href="shop.html">Shop</a> |
+      <a href="seller-dashboard.html">Seller Dashboard</a> |
+      <a href="signup.html">Sell on GHMarkets</a>
+    </div>
 
-<div class="grid" id="grid"></div>
+    <div class="container">
+      <h2>All Products</h2>
+      <input
+        id="search"
+        placeholder="Search product, community, region... e.g. Nkaase, Ashanti, House"
+      />
+      <div id="products" class="grid"><p>Loading products...</p></div>
+    </div>
 
-<script>
-let sellerProducts = JSON.parse(localStorage.getItem('sellerProducts') || '[]');
+    <script>
+      let allProducts = [];
 
-let defaultProducts = [
-   {name: 'iPhone 13', price: 5400, image: '📱'},
-   {name: 'Toyota Rav4', price: 140000, image: '🚗'},
-   {name: 'House', price: 230000, image: '🏠'}
- ];
+      async function loadProducts() {
+        const box = document.getElementById("products");
+        try {
+          const res = await fetch("/api/products");
+          allProducts = await res.json();
+          render(allProducts);
+        } catch (err) {
+          box.innerHTML = "<p>Failed to load. Is backend running?</p>";
+        }
+      }
 
-let allProducts = [...defaultProducts, ...sellerProducts];
+      function render(list) {
+        const box = document.getElementById("products");
+        if (!list.length) {
+          box.innerHTML = "<p>No products yet.</p>";
+          return;
+        }
 
-const grid = document.getElementById('grid');
+        box.innerHTML = list
+          .map((p) => {
+            const phone = (p.phone || "").replace(/\s/g, "");
+            const waPhone = phone.startsWith("0")
+              ? "233" + phone.slice(1)
+              : phone;
+            return `
+      <div class="card">
+        ${p.image ? `<img src="${p.image}">` : `<div style="height:180px;display:flex;align-items:center;justify-content:center;font-size:50px;">🛒</div>`}
+        <h3>${p.name || p.title}</h3>
+        <p class="price">GHS ${p.price}</p>
+        <p class="loc">📍 ${p.community || ""}, ${p.region || ""}<br>👤 ${p.sellerName || "Seller"}</p>
+        <a class="btn call" href="tel:${phone}">📞 Call ${phone}</a>
+        <a class="btn whatsapp" target="_blank" href="https://wa.me/${waPhone}?text=Hello, I saw your ${encodeURIComponent(p.name || p.title)} on GHMarkets">💬 WhatsApp Seller</a>
+      </div>`;
+          })
+          .join("");
+      }
 
-if(allProducts.length === 0){
-  grid.innerHTML = '<p>No products yet.</p>';
-}
+      document.getElementById("search").addEventListener("input", (e) => {
+        const q = e.target.value.toLowerCase();
+        render(
+          allProducts.filter(
+            (p) =>
+              (p.name || "").toLowerCase().includes(q) ||
+              (p.community || "").toLowerCase().includes(q) ||
+              (p.region || "").toLowerCase().includes(q) ||
+              (p.category || "").toLowerCase().includes(q),
+          ),
+        );
+      });
 
-allProducts.forEach(p => {
-  let imgHtml = '';
-  if(p.image && p.image.startsWith('http')){
-    imgHtml = '<img src="' + p.image + '">';
-  } else {
-    imgHtml = '<div style="font-size:50px">' + (p.image || '🛍️') + '</div>';
-  }
-  grid.innerHTML += '<div class="card">' + imgHtml + '<h3>' + p.name + '</h3><p style="color:#16a34a;font-weight:bold">GHS ' + p.price + '</p><button onclick="addToCart(\'' + p.name + '\',' + p.price + ')">Add to Cart</button></div>';
-});
-
-function addToCart(name, price){
-  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
-  cart.push({name, price});
-  localStorage.setItem('cart', JSON.stringify(cart));
-  document.getElementById('cartCount').innerText = cart.length;
-  alert(name + ' added to cart!');
-}
-
-let cart = JSON.parse(localStorage.getItem('cart') || '[]');
-document.getElementById('cartCount').innerText = cart.length;
-</script>
-</body>
+      loadProducts();
+    </script>
+  </body>
 </html>
-
