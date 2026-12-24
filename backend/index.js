@@ -4,17 +4,27 @@ import dotenv from "dotenv";
 import cors from "cors";
 import authRoutes from "./src/routes/auth.js";
 import productRoutes from "./src/routes/Products.js";
+import path from "path";
+import { fileURLToPath } from "url";
 
 dotenv.config();
 const app = express();
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static("../frontend")); // if you serve frontend
 
 app.use("/api/auth", authRoutes);
 
 app.use("/api/products", productRoutes);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const frontendPath = path.join(__dirname, "../frontend");
+
+app.use(express.static(frontendPath));
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(frontendPath, "index.html"));
+});
 
 const PORT = process.env.PORT || 5000;
 
