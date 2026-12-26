@@ -3,6 +3,13 @@ import multer from "multer";
 import jwt from "jsonwebtoken";
 import Product from "../models/Products.js";
 import User from "../models/User.js";
+import { v2 as cloudinary } from "cloudinary";
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
@@ -23,7 +30,15 @@ async function protect(req, res, next) {
 router.post("/", protect, upload.single("image"), async (req, res) => {
   try {
     let image = "";
-    if (req.file) image = `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`;
+if (req.file) {
+  image = await new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: "ghmarkets" },
+      (err, result) => err ? reject(err) : resolve(result.secure_url)
+    );
+    stream.end(req.file.buffer);
+  });
+}
     const product = await Product.create({
       name: req.body.name,
       title: req.body.name,
