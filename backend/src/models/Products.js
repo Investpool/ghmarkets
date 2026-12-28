@@ -14,6 +14,9 @@ const productSchema = new mongoose.Schema({
   region: String,
   district: String,
   community: String,
+  featured: { type: Boolean, default: false },
+featuredUntil: Date,
+featuredRef: String,
 }, { timestamps: true });
 
 export default mongoose.model("Product", productSchema);

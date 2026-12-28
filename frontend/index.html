@@ -98,16 +98,38 @@
         border-radius: 8px;
       }
       /* MOBILE FIX */
-@media (max-width: 600px) {
-  .topbar { flex-direction: column; text-align: center; gap: 12px; }
-  .topbar a { margin: 0 8px; font-size: 15px; display: inline-block; }
-  .sell-btn { display: inline-block; margin-top: 8px !important; }
-  .hero h1 { font-size: 26px; }
-  .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .card { padding: 10px; }
-  .card img { height: 130px; }
-  .card h3 { font-size: 16px; }
-}
+      @media (max-width: 600px) {
+        .topbar {
+          flex-direction: column;
+          text-align: center;
+          gap: 12px;
+        }
+        .topbar a {
+          margin: 0 8px;
+          font-size: 15px;
+          display: inline-block;
+        }
+        .sell-btn {
+          display: inline-block;
+          margin-top: 8px !important;
+        }
+        .hero h1 {
+          font-size: 26px;
+        }
+        .grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+        .card {
+          padding: 10px;
+        }
+        .card img {
+          height: 130px;
+        }
+        .card h3 {
+          font-size: 16px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -170,7 +192,8 @@
         <p class="loc">📍 ${p.community || ""}, ${p.region || ""}<br>👤 ${p.sellerName || "Seller"}</p>
         <a class="btn call" href="tel:${phone}">📞 Call ${phone}</a>
         <a class="btn whatsapp" target="_blank" href="https://wa.me/${waPhone}?text=Hello, I saw your ${encodeURIComponent(p.name || p.title)} on GHMarkets">💬 WhatsApp Seller</a>
-      </div>`;
+      ${p.featured ? '<p style="background:#f5a623;color:#fff;border:none;cursor:pointer;width:100% !important;display:block !important;box-sizing:border-box;align-self:stretch;">⭐ FEATURED</p>' : `<button class="btn" style="background:#f5a623;color:#fff;border:none;cursor:pointer;" onclick="featureProduct('${p._id || p.id || ''}')">⭐ Feature This - GHS 20</button>`}
+        </div>`;
           })
           .join("");
       }
@@ -190,5 +213,33 @@
 
       loadProducts();
     </script>
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+<script>
+function featureProduct(id){
+  var email = prompt('Enter your email for receipt:');
+  if(!email) return;
+  var handler = PaystackPop.setup({
+    key: 'pk_test_dffb19b7d5141cbf428e78d4faeb766f89940980',
+    email: email,
+    amount: 20 * 100,
+    currency: 'GHS',
+    ref: 'GHFEAT-' + Date.now(),
+    callback: function(response){
+  fetch('/api/products/' + id + '/feature', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reference: response.reference })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    alert(data.message || 'Featured!');
+    location.reload();
+  });
+},
+    onClose: function(){ alert('Payment cancelled'); }
+  });
+  handler.openIframe();
+}
+</script>
   </body>
 </html>
