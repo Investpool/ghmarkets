@@ -14,7 +14,7 @@ router.post("/register", async (req, res) => {
     // 1. Check required fields - Region, Community, Phone are must
     if (!name || !phone || !password || !region || !community) {
       return res.status(400).json({
-        message: "Name, Phone, Password, Region and Community are required"
+        message: "Name, Phone, Password, Region and Community are required" 
       });
     }
 
