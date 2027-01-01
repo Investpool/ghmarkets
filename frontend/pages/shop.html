@@ -161,6 +161,30 @@
   <option>Services</option>
   <option>Other</option>
 </select>
+<select id="regionFilter">
+<option value="">All Regions</option>
+<option>Greater Accra</option>
+<option>Ashanti</option>
+<option>Eastern</option>
+<option>Western</option>
+<option>Central</option>
+<option>Volta</option>
+<option>Northern</option>
+<option>Upper East</option>
+<option>Upper West</option>
+<option>Bono</option>
+<option>Bono East</option>
+<option>Ahafo</option>
+<option>Oti</option>
+<option>Savannah</option>
+<option>North East</option>
+<option>Western North</option>
+</select>
+<select id="sortFilter">
+<option value="">Sort: Newest</option>
+<option value="low">Price: Low to High</option>
+<option value="high">Price: High to Low</option>
+</select>
       <div id="products" class="grid"><p>Loading products...</p></div>
     </div>
 
@@ -204,20 +228,27 @@
           })
           .join("");
       }
-
-     function applyFilters() {
+function applyFilters() {
   const q = document.getElementById("search").value.toLowerCase();
   const cat = document.getElementById("categoryFilter").value;
-  render(allProducts.filter(p =>
+  const reg = document.getElementById("regionFilter").value;
+  const sort = document.getElementById("sortFilter").value;
+  let list = allProducts.filter(p =>
     (!cat || p.category === cat) &&
+    (!reg || p.region === reg) &&
     ((p.name || "").toLowerCase().includes(q) ||
      (p.community || "").toLowerCase().includes(q) ||
      (p.region || "").toLowerCase().includes(q) ||
      (p.category || "").toLowerCase().includes(q))
-  ));
+  );
+  if (sort === "low") list.sort((a,b) => a.price - b.price);
+  if (sort === "high") list.sort((a,b) => b.price - a.price);
+  render(list);
 }
 document.getElementById("search").addEventListener("input", applyFilters);
 document.getElementById("categoryFilter").addEventListener("change", applyFilters);
+document.getElementById("regionFilter").addEventListener("change", applyFilters);
+document.getElementById("sortFilter").addEventListener("change", applyFilters);
 
       loadProducts();
     </script>
