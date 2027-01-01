@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 import cors from "cors";
 import authRoutes from "./src/routes/auth.js";
 import productRoutes from "./src/routes/Products.js";
-import newsRoutes from "./src/routes/News.js";
+import newsRoutes from "./src/routes/News.js"; 
 import path from "path";
 import { fileURLToPath } from "url";
 
