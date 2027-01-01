@@ -205,23 +205,19 @@
           .join("");
       }
 
-      document.getElementById("search").addEventListener("input", (e) => {
-        const q = e.target.value.toLowerCase();
-        render(
-          allProducts.filter(
-            (p) =>
-              (p.name || "").toLowerCase().includes(q) ||
-              (p.community || "").toLowerCase().includes(q) ||
-              (p.region || "").toLowerCase().includes(q) ||
-              (p.category || "").toLowerCase().includes(q),
-          ),
-        );
-      });
-
-      document.getElementById("categoryFilter").addEventListener("change", (e) => {
-        const cat = e.target.value;
-        render (cat ? allProducts.filter(p => p.category === cat) : allProducts);
-      });
+     function applyFilters() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const cat = document.getElementById("categoryFilter").value;
+  render(allProducts.filter(p =>
+    (!cat || p.category === cat) &&
+    ((p.name || "").toLowerCase().includes(q) ||
+     (p.community || "").toLowerCase().includes(q) ||
+     (p.region || "").toLowerCase().includes(q) ||
+     (p.category || "").toLowerCase().includes(q))
+  ));
+}
+document.getElementById("search").addEventListener("input", applyFilters);
+document.getElementById("categoryFilter").addEventListener("change", applyFilters);
 
       loadProducts();
     </script>
