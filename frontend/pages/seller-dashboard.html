@@ -224,16 +224,39 @@
         <div class="product">
           <div><strong>${p.name || p.title}</strong><br><small>GH₵ ${p.price} - ${p.community || user.community}</small></div>
           <div>${p.image ? `<img src="${p.image}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;">` : ""}</div>
+          <p>🏷️ ${p.category || "Other"}</p>
+<select onchange="updateCategory('${p.id}', this.value)">
+<option value="">Change Category</option>
+<option>Electronics</option><option>Fashion</option>
+<option>Home & Furniture</option><option>Cars & Vehicles</option>
+<option>Phones & Tablets</option><option>Agriculture</option>
+<option>Beauty</option><option>Other</option>
+</select>
+<button onclick="deleteProduct('${p.id}')>🗑️ Delete</button>
         </div>
       `,
             )
             .join("");
         } catch (err) {
+
           // If /api/products/my doesn't exist yet, don't break dashboard
           document.getElementById("totalProducts").textContent = "0";
           box.innerHTML = `<p>You have no products yet.</p><a href="add-product.html" class="btn">Add Your First Product</a>`;
         }
+        
       }
+      async function deleteProduct(id) {
+  if (!confirm("Delete this product?")) return;
+  const res = await fetch(`${API}/products/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+  if (res.ok) loadMyProducts(); else alert("Delete failed");
+}
+
+async function updateCategory(id, category) {
+  if (!category) return;
+  const fd = new FormData(); fd.append("category", category);
+  const res = await fetch(`${API}/products/${id}`, { method: "PUT", headers: { Authorization: `Bearer ${token}` }, body: fd });
+  if (res.ok) loadMyProducts(); else alert("Update failed");
+}
 
       loadMyProducts();
     </script>
