@@ -131,76 +131,62 @@
       </form>
     </div>
 
-    <script>
-      const user = JSON.parse(localStorage.getItem("user"));
-      const token = localStorage.getItem("token");
-      if (!user || !token) window.location.href = "login.html";
+   <script>
+const token = localStorage.getItem('token');
+const user = JSON.parse(localStorage.getItem('user') || '{}');
+if (!token) location.href = 'login.html';
+document.getElementById('sellerInfo').textContent =
+  'Seller: ' + (user.name || '') + ' | Community: ' + (user.community || '');
 
-      document.getElementById("sellerInfo").textContent =
-        `Selling as ${user.name} - ${user.community}, ${user.region} | ${user.phone}`;
+const editId = new URLSearchParams(location.search).get('id');
+if (editId) {
+  document.querySelector('h2').textContent = 'Edit Product';
+  document.getElementById('btn').textContent = 'Save Changes';
+  document.getElementById('image').required = false;
+  fetch('/api/products/' + editId)
+    .then(r => r.json())
+    .then(data => {
+      const p = data.product || data;
+      document.getElementById('name').value = p.name || '';
+      document.getElementById('price').value = p.price || '';
+      document.getElementById('category').value = p.category || '';
+      document.getElementById('description').value = p.description || '';
+      document.getElementById('stock').value = p.stock || '';
+    });
+}
 
-      document.getElementById("image").addEventListener("change", (e) => {
-        const file = e.target.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const img = document.getElementById("preview");
-            img.src = ev.target.result;
-            img.style.display = "block";
-          };
-          reader.readAsDataURL(file);
-        }
-      });
+document.getElementById('productForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('btn');
+  btn.disabled = true;
+  btn.textContent = editId ? 'Saving...' : 'Adding...';
 
-      document
-        .getElementById("productForm")
-        .addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const errorEl = document.getElementById("error");
-          const btn = document.getElementById("btn");
-          errorEl.style.display = "none";
-          btn.textContent = "Adding...";
-          btn.disabled = true;
+  const formData = new FormData();
+  formData.append('name', document.getElementById('name').value);
+  formData.append('price', document.getElementById('price').value);
+  formData.append('category', document.getElementById('category').value);
+  formData.append('description', document.getElementById('description').value);
+  formData.append('stock', document.getElementById('stock').value);
+  if (user.community) formData.append('community', user.community);
+  const file = document.getElementById('image').files[0];
+  if (file) formData.append('image', file);
 
-          const formData = new FormData();
-          formData.append("name", document.getElementById("name").value.trim());
-          formData.append("price", document.getElementById("price").value);
-          formData.append(
-            "category",
-            document.getElementById("category").value,
-          );
-          formData.append(
-            "description",
-            document.getElementById("description").value.trim(),
-          );
-          formData.append("stock", document.getElementById("stock").value);
-          // auto-fill seller location
-          formData.append("region", user.region);
-          formData.append("community", user.community);
-          formData.append("phone", user.phone);
-
-          const fileInput = document.getElementById("image");
-          if (fileInput.files[0]) formData.append("image", fileInput.files[0]);
-
-          try {
-            const res = await fetch("/api/products", {
-              method: "POST",
-              headers: { Authorization: "Bearer " + token },
-              body: formData,
-            });
-            const result = await res.json();
-            if (!res.ok)
-              throw new Error(result.message || "Failed to add product");
-
-            alert("Product added!");
-            window.location.href = "seller-dashboard.html";
-          } catch (err) {
-            errorEl.textContent = err.message;
-            errorEl.style.display = "block";
-            btn.textContent = "Add Product";
-            btn.disabled = false;
-          }
-        });
-    </script>
+  try {
+    const res = await fetch(editId ? '/api/products/' + editId : '/api/products', {
+      method: editId ? 'PUT' : 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+      body: formData
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed');
+    alert(editId ? 'Product updated successfully' : 'Product added successfully');
+    location.href = 'seller-dashboard.html';
+  } catch (err) {
+    alert(err.message);
+    btn.disabled = false;
+    btn.textContent = editId ? 'Save Changes' : 'Add Product';
+  }
+});
+</script>
   </body>
 </html>
